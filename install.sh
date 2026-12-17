@@ -163,7 +163,7 @@ elif [[ "$FROM_SOURCE" == "1" ]]; then
 else
   echo "Downloading latest Tasks release..."
   if download "$RELEASE_URL" "$TMP/gtasks-linux-amd64.tar.gz"; then
-    tar -xzf "$TMP/gtasks-linux-amd64.tar.gz" -C "$PAYLOAD"
+    tar -xzf "$TMP/gtasks-linux-amd64.tar.gz" --strip-components=1 -C "$PAYLOAD"
   else
     echo "Release download failed; falling back to building from source..."
     download "$SOURCE_URL" "$TMP/src.tar.gz"

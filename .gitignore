@@ -1,0 +1,14 @@
+# Build output
+/gtasks
+
+# Local data / secrets
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+key
+chrome-profile/
+
+# Editor/OS noise
+*.swp
+.DS_Store

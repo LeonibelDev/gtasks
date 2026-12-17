@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>About · Tasks</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --secondary: #8e8e93;
+    --separator: rgba(60, 60, 67, 0.12);
+    --blue: #007aff;
+    --blue-soft: rgba(0, 122, 255, 0.1);
+    --red: #ff3b30;
+    --red-soft: rgba(255, 59, 48, 0.1);
+    --code-bg: rgba(118, 118, 128, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+    --focus: 0 0 0 4px rgba(0, 122, 255, 0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --text: #f5f5f7;
+      --secondary: #98989d;
+      --separator: rgba(84, 84, 88, 0.55);
+      --blue: #0a84ff;
+      --blue-soft: rgba(10, 132, 255, 0.16);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.16);
+      --code-bg: rgba(118, 118, 128, 0.24);
+      --shadow: none;
+      --shadow-sm: none;
+      --focus: 0 0 0 4px rgba(10, 132, 255, 0.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, system-ui, sans-serif;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 22px 20px 32px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    padding: 6px 8px 6px 4px;
+    border-radius: 8px;
+  }
+  .back:hover { background: var(--blue-soft); }
+  .back svg { width: 18px; height: 18px; }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin: 0 0 20px;
+    color: var(--secondary);
+    line-height: 1.45;
+    font-size: 14px;
+  }
+  section {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  p { margin: 0 0 10px; line-height: 1.45; font-size: 14px; }
+  p:last-child { margin-bottom: 0; }
+  ul { margin: 0; padding-left: 18px; }
+  li { margin: 5px 0; line-height: 1.42; font-size: 14px; }
+  li::marker { color: var(--secondary); }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 5px;
+  }
+  pre {
+    margin: 10px 0 0;
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 11px 13px;
+    overflow-x: auto;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  pre code { background: transparent; padding: 0; }
+  .muted { color: var(--secondary); }
+  .repo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: 11px;
+    transition: filter .12s, transform .1s;
+  }
+  .repo-btn:hover { filter: brightness(1.07); }
+  .repo-btn:active { transform: scale(0.97); }
+  .repo-btn svg { width: 17px; height: 17px; }
+  .repo-url {
+    display: block;
+    margin-top: 9px;
+    color: var(--secondary);
+    font-size: 12.5px;
+    word-break: break-all;
+  }
+  .api-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .api-table td { padding: 6px 0; border-bottom: 1px solid var(--separator); vertical-align: top; }
+  .api-table tr:last-child td { border-bottom: 0; }
+  .api-table td:first-child { width: 42%; padding-right: 10px; white-space: nowrap; }
+  .api-table td:last-child { color: var(--secondary); }
+  .method {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-right: 5px;
+  }
+  .method.post { color: #34c759; }
+  .method.put { color: #ff9500; }
+  .method.del { color: var(--red); }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding: 0 4px;
+    color: var(--secondary);
+    font-size: 12px;
+  }
+  .quit-btn {
+    border: 0;
+    background: transparent;
+    color: var(--secondary);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .quit-btn:hover { background: var(--red-soft); color: var(--red); }
+  @media (prefers-color-scheme: dark) {
+    .method.post { color: #30d158; }
+    .method.put { color: #ff9f0a; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <a class="back" href="/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      Tasks
+    </a>
+  </div>
+
+  <h1>About Tasks</h1>
+  <p class="lead">A small, keyboard-friendly task manager for the Linux desktop, written in Go. Tasks are stored locally in an encrypted SQLite database.</p>
+
+  <section>
+    <h2>Features</h2>
+    <ul>
+      <li>Type a task and press <code>Enter</code> to add it.</li>
+      <li>Three states: <strong>Pending</strong>, <strong>In progress</strong> and <strong>Done</strong>.</li>
+      <li>Click the circle on a task to cycle its state, or pick one from the status menu.</li>
+      <li>Double-click a title or use the pencil button to edit it; the trash button deletes it.</li>
+      <li>Filter tasks with the segmented control.</li>
+      <li>Every task records its creation and last-update time.</li>
+      <li>Lives in the system tray: click the icon to open, or use its menu to open or quit.</li>
+      <li>Follows the system light or dark theme automatically.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Data &amp; security</h2>
+    <p>The database is encrypted with SQLCipher (AES-256). The key is generated locally on first launch and stored with owner-only permissions.</p>
+    <ul>
+      <li>Database: <code>~/.local/share/gtasks/tasks.db</code></li>
+      <li>Key file: <code>~/.local/share/gtasks/key</code> (<code>0600</code>)</li>
+      <li>Override the passphrase: set <code>GTASKS_KEY</code></li>
+      <li>Override the data directory: set <code>GTASKS_DATA_DIR</code></li>
+    </ul>
+    <p class="muted" style="margin-top:10px">All data stays on this machine; the app makes no outbound network requests.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Go server</strong> on <code>127.0.0.1:9090</code> (change with <code>--addr</code>).</li>
+      <li><strong>SQLite + SQLCipher</strong> via <code>go-sqlcipher/v4</code>.</li>
+      <li><strong>UI</strong> is embedded HTML/CSS/JS, shown in a Chrome app window.</li>
+      <li><strong>Tray icon</strong> uses StatusNotifierItem over D-Bus (needs the GNOME AppIndicator extension).</li>
+      <li><strong>Command-line flags</strong>: <code>--open</code>, <code>--tray</code>, <code>--addr</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>HTTP API</h2>
+    <table class="api-table">
+      <tr><td><span class="method">GET</span><code>/api/tasks</code></td><td>List all tasks</td></tr>
+      <tr><td><span class="method post">POST</span><code>/api/tasks</code></td><td>Create a task (<code>{"title": "..."}</code>)</td></tr>
+      <tr><td><span class="method put">PUT</span><code>/api/tasks/{id}</code></td><td>Update title and/or state</td></tr>
+      <tr><td><span class="method del">DELETE</span><code>/api/tasks/{id}</code></td><td>Delete a task</td></tr>
+      <tr><td><span class="method">GET</span><code>/about</code></td><td>This page</td></tr>
+      <tr><td><span class="method post">POST</span><code>/api/quit</code></td><td>Quit the application</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Build &amp; install</h2>
+    <pre><code>cd ~/Desktop/gtasks
+./install.sh --autostart
+go build -o gtasks .</code></pre>
+    <p class="muted" style="margin-top:10px">The install script builds the binary into <code>~/.local/bin/gtasks</code>, adds a desktop launcher and icon, and can register autostart.</p>
+  </section>
+
+  <section>
+    <h2>Repository</h2>
+    <p>Source code, releases and issue tracker:</p>
+    <a class="repo-btn" href="https://github.com/LeonibelDev/gtasks" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      View repository on GitHub
+    </a>
+    <span class="repo-url">https://github.com/LeonibelDev/gtasks</span>
+  </section>
+
+  <footer>
+    <span>Tasks · v1.0.0</span>
+    <button id="quitBtn" class="quit-btn" type="button">Quit app</button>
+  </footer>
+</div>
+<script>
+document.getElementById('quitBtn').addEventListener('click', async () => {
+  try { await fetch('/api/quit', { method: 'POST' }); } catch (_) {}
+  window.close();
+});
+</script>
+</body>
+</html>

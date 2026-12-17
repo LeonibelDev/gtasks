@@ -196,16 +196,15 @@
   </div>
 
   <h1>About Tasks</h1>
-  <p class="lead">A small, keyboard-friendly task manager for the Linux desktop, written in Go. Tasks are stored locally in an encrypted SQLite database.</p>
+  <p class="lead">A small Scrum-style task board for the Linux desktop, written in Go. Drag cards between columns and keep everything in an encrypted SQLite database.</p>
 
   <section>
     <h2>Features</h2>
     <ul>
-      <li>Type a task and press <code>Enter</code> to add it.</li>
-      <li>Three states: <strong>Pending</strong>, <strong>In progress</strong> and <strong>Done</strong>.</li>
-      <li>Click the circle on a task to cycle its state, or pick one from the status menu.</li>
+      <li>Type a task and press <code>Enter</code> to add it to the board.</li>
+      <li>Scrum-style board with three columns: <strong>Pending</strong>, <strong>In progress</strong> and <strong>Done</strong>.</li>
+      <li>Drag and drop cards between columns to change their state, or drop them above or below each other to reorder them.</li>
       <li>Double-click a title or use the pencil button to edit it; the trash button deletes it.</li>
-      <li>Filter tasks with the segmented control.</li>
       <li>Every task records its creation and last-update time.</li>
       <li>Lives in the system tray: click the icon to open, or use its menu to open or quit.</li>
       <li>Follows the system light or dark theme automatically.</li>
@@ -240,7 +239,7 @@
     <table class="api-table">
       <tr><td><span class="method">GET</span><code>/api/tasks</code></td><td>List all tasks</td></tr>
       <tr><td><span class="method post">POST</span><code>/api/tasks</code></td><td>Create a task (<code>{"title": "..."}</code>)</td></tr>
-      <tr><td><span class="method put">PUT</span><code>/api/tasks/{id}</code></td><td>Update title and/or state</td></tr>
+      <tr><td><span class="method put">PUT</span><code>/api/tasks/{id}</code></td><td>Update title, state and/or position</td></tr>
       <tr><td><span class="method del">DELETE</span><code>/api/tasks/{id}</code></td><td>Delete a task</td></tr>
       <tr><td><span class="method">GET</span><code>/about</code></td><td>This page</td></tr>
       <tr><td><span class="method post">POST</span><code>/api/quit</code></td><td>Quit the application</td></tr>

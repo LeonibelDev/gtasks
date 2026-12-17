@@ -56,7 +56,7 @@ func (w *windowOpener) Open() {
 		"--app="+w.url,
 		"--user-data-dir="+profile,
 		"--class=gtasks",
-		"--window-size=480,760",
+		"--window-size=940,720",
 		"--no-first-run",
 		"--no-default-browser-check",
 		"--disable-features=Translate",

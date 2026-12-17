@@ -98,14 +98,15 @@ func (s *Server) handleUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Title *string `json:"title"`
-		State *string `json:"state"`
+		Title    *string  `json:"title"`
+		State    *string  `json:"state"`
+		Position *float64 `json:"position"`
 	}
 	if err := decodeBody(r, &body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
 		return
 	}
-	task, err := s.store.Update(id, body.Title, body.State)
+	task, err := s.store.Update(id, body.Title, body.State, body.Position)
 	if errors.Is(err, errNotFound) {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "task not found"})
 		return

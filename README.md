@@ -1,24 +1,23 @@
 # Tasks
 
-A small, keyboard-friendly task manager for the Linux desktop, written in Go. Tasks are stored locally in an encrypted SQLite database (SQLCipher).
+A small Scrum-style task board for the Linux desktop, written in Go. Drag cards between columns and keep everything in an encrypted SQLite database (SQLCipher).
 
 ![Made with Go](https://img.shields.io/badge/Go-1.22%2B-blue) ![Encrypted with SQLCipher](https://img.shields.io/badge/SQLite-SQLCipher-green)
 
 ## Features
 
 - Add tasks with a single input (press `Enter`).
-- Three states: **Pending**, **In progress**, **Done**.
-- Click the circle on a task to cycle its state, or pick one from the status menu.
+- Scrum-style board with three columns: **Pending**, **In progress**, **Done**.
+- Drag and drop cards between columns to change state, or above/below each other to reorder within a column.
 - Edit a title (pencil button or double-click) and delete tasks.
-- Filter with the segmented control (All / Pending / In progress / Done).
-- Creation and last-update timestamps are stored for every task.
+- Creation and last-update timestamps are stored for every task, plus a persistent board position.
 - System tray icon (StatusNotifierItem over D-Bus) with *Open tasks* / *Quit*.
 - Follows the system light or dark theme automatically.
 - Font: system UI (Apple/Google-inspired clean layout).
 
 ## Screenshots
 
-The UI is a compact single-column app window (`480×760`) rendered in Chrome's `--app` mode. It adapts to light and dark mode via `prefers-color-scheme`.
+The UI is a compact app window (`940×720`) rendered in Chrome's `--app` mode. It adapts to light and dark mode via `prefers-color-scheme` (following the system setting).
 
 ## Data & security
 
@@ -80,12 +79,12 @@ go build -o gtasks .
 | --- | --- | --- |
 | `GET` | `/api/tasks` | List all tasks |
 | `POST` | `/api/tasks` | Create a task: `{"title": "..."}` |
-| `PUT` | `/api/tasks/{id}` | Update `title` and/or `state` |
+| `PUT` | `/api/tasks/{id}` | Update `title`, `state` and/or `position` |
 | `DELETE` | `/api/tasks/{id}` | Delete a task |
 | `GET` | `/about` | In-app info page |
 | `POST` | `/api/quit` | Quit the application |
 
-States used by the API: `pendiente` (Pending), `en_progreso` (In progress), `completada` (Done).
+States used by the API: `pendiente` (Pending), `en_progreso` (In progress), `completada` (Done). `position` is a float used to order cards inside a column.
 
 ## Source layout
 

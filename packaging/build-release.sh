@@ -13,10 +13,15 @@ rm -rf "$STAGE" "$APPDIR"
 mkdir -p "$STAGE"
 
 echo "==> Portable binary"
-"$ROOT/packaging/build-portable-binary.sh" "$STAGE"
+if [[ "${SKIP_BUILD:-0}" == "1" && -x "$DIST/linux-amd64/gtasks" ]]; then
+  install -m 755 "$DIST/linux-amd64/gtasks" "$STAGE/gtasks"
+else
+  "$ROOT/packaging/build-portable-binary.sh" "$STAGE"
+fi
 
 echo "==> Tarball"
 cp "$ROOT/icon.svg" "$STAGE/icon.svg"
+install -d "$STAGE/icons"
 cp -r "$ROOT/icons/hicolor" "$STAGE/icons/hicolor"
 tar -C "$DIST" -czf "$DIST/gtasks-linux-amd64.tar.gz" gtasks-linux-amd64
 

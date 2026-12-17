@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Tasks
+Comment=Kanban task board with encrypted local storage
+Exec=gtasks --open
+Icon=gtasks
+Terminal=false
+Categories=Utility;
+Keywords=task;todo;kanban;scrum;board;project;
+StartupNotify=true
+StartupWMClass=gtasks

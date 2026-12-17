@@ -2,7 +2,35 @@
 
 A small Scrum-style task board for the Linux desktop, written in Go. Drag cards between columns and keep everything in an encrypted SQLite database (SQLCipher).
 
-![Made with Go](https://img.shields.io/badge/Go-1.22%2B-blue) ![Encrypted with SQLCipher](https://img.shields.io/badge/SQLite-SQLCipher-green)
+![Made with Go](https://img.shields.io/badge/Go-1.26%2B-blue) ![Encrypted with SQLCipher](https://img.shields.io/badge/SQLite-SQLCipher-green) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
+
+![Tasks Kanban board in light mode](screenshots/board-light.png)
+
+## Install
+
+One command (downloads the latest release, installs the binary, launcher and icons):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LeonibelDev/gtasks/main/install.sh | bash
+```
+
+Start automatically in the tray at login, or uninstall:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LeonibelDev/gtasks/main/install.sh | bash -s -- --autostart
+curl -fsSL https://raw.githubusercontent.com/LeonibelDev/gtasks/main/install.sh | bash -s -- --uninstall
+```
+
+The installer falls back to building from source when no release is available (requires Go and a C compiler). Your encrypted data is kept on uninstall.
+
+### AppImage
+
+Every release also ships a portable `Tasks-<version>-x86_64.AppImage`:
+
+```bash
+chmod +x Tasks-*.AppImage
+./Tasks-*.AppImage --open
+```
 
 ## Features
 
@@ -40,16 +68,18 @@ The UI is a compact app window (`940×720`) rendered in Chrome's `--app` mode. L
 
 ## Requirements
 
-- Go 1.22+ and a C compiler (for the SQLCipher cgo driver).
+- Go 1.26+ and a C compiler (for the SQLCipher cgo driver), only needed to build from source.
 - Google Chrome or Chromium for the app window (falls back to `xdg-open`).
 - On GNOME, the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) extension for the tray icon (log out and back in after enabling).
 
 ## Build & install
 
+From a source checkout (builds the local code and installs it):
+
 ```bash
-cd ~/Desktop/gtasks
-./install.sh              # build + install binary, launcher and icon
+./install.sh              # build + install binary, launcher and icons
 ./install.sh --autostart  # also start in the tray at login
+./install.sh --uninstall  # remove binary, launcher, icons and autostart entry
 ```
 
 Or build manually:
@@ -63,13 +93,22 @@ go build -o gtasks .
 ./gtasks --addr 127.0.0.1:9091
 ```
 
+### Release assets
+
+```bash
+packaging/build-release.sh 1.0.0
+```
+
+Produces `dist/gtasks-linux-amd64.tar.gz` and `dist/Tasks-1.0.0-x86_64.AppImage`. The portable binary is built inside Ubuntu 22.04 (glibc 2.34) with `packaging/build-portable-binary.sh`, so it runs on any current Linux distribution.
+
 ## Files installed
 
 | Path | Purpose |
 | --- | --- |
 | `~/.local/bin/gtasks` | Compiled binary |
 | `~/.local/share/applications/gtasks.desktop` | Desktop launcher |
-| `~/.local/share/icons/hicolor/scalable/apps/gtasks.svg` | App icon |
+| `~/.local/share/icons/hicolor/scalable/apps/gtasks.svg` | App icon (vector) |
+| `~/.local/share/icons/hicolor/<size>/apps/gtasks.png` | App icon (16–512 px) |
 | `~/.config/autostart/gtasks.desktop` | Autostart entry (with `--autostart`) |
 | `~/.local/share/gtasks/tasks.db` | Encrypted database |
 | `~/.local/share/gtasks/key` | Encryption key (`0600`) |
@@ -97,9 +136,16 @@ server.go     HTTP API and embedded pages
 tray.go       StatusNotifierItem + dbusmenu over D-Bus
 window.go     Chrome app window launcher
 ui/           index.html, about.html (embedded)
-install.sh    build and install script
+icons/        hicolor PNG icons (16–512 px)
+packaging/    desktop file, AppRun, AppStream metadata, build scripts
+screenshots/  light and dark board screenshots
+install.sh    one-command installer
 icon.svg      app icon
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 ## Repository
 

@@ -52,7 +52,7 @@ func makeIconPixmap(size int) iconPixmap {
 			if dx*dx+dy*dy > radius*radius {
 				continue
 			}
-			set(x, y, 0xff, 0x1e, 0x6b, 0xff)
+			set(x, y, 0xff, 0x00, 0x71, 0xe3)
 		}
 	}
 	thick := float64(size) * 0.09

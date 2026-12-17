@@ -1,5 +1,6 @@
 # Build output
 /gtasks
+/dist/
 
 # Local data / secrets
 *.db

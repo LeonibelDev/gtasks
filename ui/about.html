@@ -5,39 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>About · Tasks</title>
+<script>
+(function () {
+  var pref = 'system';
+  try { pref = localStorage.getItem('gtasks.theme') || 'system'; } catch (e) {}
+  var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #f2f2f7;
+    color-scheme: light;
+    --bg: #f5f5f7;
     --card: #ffffff;
-    --text: #1c1c1e;
-    --secondary: #8e8e93;
+    --text: #1d1d1f;
+    --secondary: #86868b;
     --separator: rgba(60, 60, 67, 0.12);
-    --blue: #007aff;
-    --blue-soft: rgba(0, 122, 255, 0.1);
+    --blue: #0071e3;
+    --blue-soft: rgba(0, 113, 227, 0.1);
     --red: #ff3b30;
     --red-soft: rgba(255, 59, 48, 0.1);
     --code-bg: rgba(118, 118, 128, 0.12);
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.05);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
-    --focus: 0 0 0 4px rgba(0, 122, 255, 0.18);
+    --focus: 0 0 0 4px rgba(0, 113, 227, 0.18);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000000;
-      --card: #1c1c1e;
-      --text: #f5f5f7;
-      --secondary: #98989d;
-      --separator: rgba(84, 84, 88, 0.55);
-      --blue: #0a84ff;
-      --blue-soft: rgba(10, 132, 255, 0.16);
-      --red: #ff453a;
-      --red-soft: rgba(255, 69, 58, 0.16);
-      --code-bg: rgba(118, 118, 128, 0.24);
-      --shadow: none;
-      --shadow-sm: none;
-      --focus: 0 0 0 4px rgba(10, 132, 255, 0.25);
-    }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #000000;
+    --card: #1c1c1e;
+    --text: #f5f5f7;
+    --secondary: #98989d;
+    --separator: rgba(84, 84, 88, 0.55);
+    --blue: #0a84ff;
+    --blue-soft: rgba(10, 132, 255, 0.16);
+    --red: #ff453a;
+    --red-soft: rgba(255, 69, 58, 0.16);
+    --code-bg: rgba(118, 118, 128, 0.24);
+    --shadow: none;
+    --shadow-sm: none;
+    --focus: 0 0 0 4px rgba(10, 132, 255, 0.25);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -180,10 +187,8 @@
     transition: background .12s, color .12s;
   }
   .quit-btn:hover { background: var(--red-soft); color: var(--red); }
-  @media (prefers-color-scheme: dark) {
-    .method.post { color: #30d158; }
-    .method.put { color: #ff9f0a; }
-  }
+  :root[data-theme="dark"] .method.post { color: #30d158; }
+  :root[data-theme="dark"] .method.put { color: #ff9f0a; }
 </style>
 </head>
 <body>
@@ -201,7 +206,7 @@
   <section>
     <h2>Features</h2>
     <ul>
-      <li>Type a task (optionally with a due date) and press <code>Enter</code> to add it to the board.</li>
+      <li>Type a task and press <code>Enter</code> to add it to the board; the due date defaults to today.</li>
       <li>Scrum-style board with three columns: <strong>Pending</strong>, <strong>In progress</strong> and <strong>Done</strong>.</li>
       <li>Drag and drop cards between columns to change their state, or drop them above or below each other to reorder them.</li>
       <li>Due dates appear on each card: overdue tasks in red, due today in blue and due tomorrow in orange.</li>
@@ -209,7 +214,7 @@
       <li>Double-click a title or use the pencil button to edit its title and due date; the trash button deletes it.</li>
       <li>Every task records its creation and last-update time.</li>
       <li>Lives in the system tray: click the icon to open, or use its menu to open or quit.</li>
-      <li>Follows the system light or dark theme automatically.</li>
+      <li>Apple-style <strong>Light</strong> and <strong>Dark</strong> themes, plus <strong>System</strong> to follow the desktop; switch from <strong>Preferences</strong> (gear icon).</li>
     </ul>
   </section>
 
@@ -240,7 +245,7 @@
     <h2>HTTP API</h2>
     <table class="api-table">
       <tr><td><span class="method">GET</span><code>/api/tasks</code></td><td>List all tasks</td></tr>
-      <tr><td><span class="method post">POST</span><code>/api/tasks</code></td><td>Create a task (<code>{"title": "...", "dueDate": "YYYY-MM-DD"}</code>; <code>dueDate</code> is optional)</td></tr>
+      <tr><td><span class="method post">POST</span><code>/api/tasks</code></td><td>Create a task (<code>{"title": "...", "dueDate": "YYYY-MM-DD"}</code>); <code>dueDate</code> defaults to today, use <code>""</code> for no date</td></tr>
       <tr><td><span class="method put">PUT</span><code>/api/tasks/{id}</code></td><td>Update title, state, position and/or dueDate</td></tr>
       <tr><td><span class="method del">DELETE</span><code>/api/tasks/{id}</code></td><td>Delete a task</td></tr>
       <tr><td><span class="method">GET</span><code>/about</code></td><td>This page</td></tr>

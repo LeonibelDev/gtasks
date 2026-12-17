@@ -6,7 +6,7 @@ A small Scrum-style task board for the Linux desktop, written in Go. Drag cards 
 
 ## Features
 
-- Add tasks with a single input and an optional due date (press `Enter`).
+- Add tasks with a single input (press `Enter`); the due date defaults to **today** and can be changed or cleared.
 - Scrum-style board with three columns: **Pending**, **In progress**, **Done**.
 - Drag and drop cards between columns to change state, or above/below each other to reorder within a column.
 - Due dates on cards with overdue (red), due today (blue) and due tomorrow (orange) highlights.
@@ -14,12 +14,12 @@ A small Scrum-style task board for the Linux desktop, written in Go. Drag cards 
 - Edit a title and due date (pencil button or double-click) and delete tasks.
 - Creation and last-update timestamps are stored for every task, plus a persistent board position and due date.
 - System tray icon (StatusNotifierItem over D-Bus) with *Open tasks* / *Quit*.
-- Follows the system light or dark theme automatically.
+- Apple-style **Light** and **Dark** themes plus **System** mode, switchable from **Preferences** (gear icon) and remembered per profile.
 - Font: system UI (Apple/Google-inspired clean layout).
 
 ## Screenshots
 
-The UI is a compact app window (`940×720`) rendered in Chrome's `--app` mode. It adapts to light and dark mode via `prefers-color-scheme` (following the system setting).
+The UI is a compact app window (`940×720`) rendered in Chrome's `--app` mode. Light and Dark use Apple-style palettes; the active theme is chosen in Preferences (System / Light / Dark).
 
 ## Data & security
 
@@ -80,7 +80,7 @@ go build -o gtasks .
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/tasks` | List all tasks |
-| `POST` | `/api/tasks` | Create a task: `{"title": "...", "dueDate": "YYYY-MM-DD"}` (`dueDate` optional) |
+| `POST` | `/api/tasks` | Create a task: `{"title": "...", "dueDate": "YYYY-MM-DD"}` (`dueDate` defaults to today; `""` for no date) |
 | `PUT` | `/api/tasks/{id}` | Update `title`, `state`, `position` and/or `dueDate` (`""` clears the date) |
 | `DELETE` | `/api/tasks/{id}` | Delete a task |
 | `GET` | `/about` | In-app info page |

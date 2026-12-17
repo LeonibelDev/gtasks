@@ -175,6 +175,19 @@ func migrate(db *sql.DB) error {
 			return err
 		}
 	}
+	var version int
+	if err := db.QueryRow(`PRAGMA user_version`).Scan(&version); err != nil {
+		return err
+	}
+	if version < 1 {
+		// Default due date is today: backfill undated tasks once.
+		if _, err := db.Exec(`UPDATE tasks SET due_date = ? WHERE due_date = ''`, time.Now().Format("2006-01-02")); err != nil {
+			return err
+		}
+		if _, err := db.Exec(`PRAGMA user_version = 1`); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -235,14 +248,19 @@ func (s *Store) List() ([]Task, error) {
 	return tasks, rows.Err()
 }
 
-func (s *Store) Create(title, dueDate string) (Task, error) {
+func (s *Store) Create(title string, dueDate *string) (Task, error) {
 	title, err := normalizeTitle(title)
 	if err != nil {
 		return Task{}, err
 	}
-	dueDate, err = normalizeDueDate(dueDate)
-	if err != nil {
-		return Task{}, err
+	var due string
+	if dueDate == nil {
+		due = time.Now().Format("2006-01-02")
+	} else {
+		due, err = normalizeDueDate(*dueDate)
+		if err != nil {
+			return Task{}, err
+		}
 	}
 	pos, err := s.nextPosition()
 	if err != nil {
@@ -250,7 +268,7 @@ func (s *Store) Create(title, dueDate string) (Task, error) {
 	}
 	ts := now()
 	res, err := s.db.Exec(`INSERT INTO tasks (title, state, position, due_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
-		title, StatePending, pos, dueDate, ts, ts)
+		title, StatePending, pos, due, ts, ts)
 	if err != nil {
 		return Task{}, err
 	}
@@ -258,7 +276,7 @@ func (s *Store) Create(title, dueDate string) (Task, error) {
 	if err != nil {
 		return Task{}, err
 	}
-	return Task{ID: id, Title: title, State: StatePending, Position: pos, DueDate: dueDate, CreatedAt: ts, UpdatedAt: ts}, nil
+	return Task{ID: id, Title: title, State: StatePending, Position: pos, DueDate: due, CreatedAt: ts, UpdatedAt: ts}, nil
 }
 
 func (s *Store) Update(id int64, title *string, state *string, position *float64, dueDate *string) (Task, error) {

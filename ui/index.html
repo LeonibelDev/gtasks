@@ -5,51 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Tasks</title>
+<script>
+(function () {
+  var pref = 'system';
+  try { pref = localStorage.getItem('gtasks.theme') || 'system'; } catch (e) {}
+  var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #f2f2f7;
+    color-scheme: light;
+    --bg: #f5f5f7;
     --card: #ffffff;
-    --card-hover: #fafafa;
-    --column-bg: rgba(118, 118, 128, 0.1);
+    --card-hover: #fbfbfd;
+    --column-bg: rgba(118, 118, 128, 0.09);
     --field: #ffffff;
-    --text: #1c1c1e;
-    --secondary: #8e8e93;
+    --text: #1d1d1f;
+    --secondary: #86868b;
     --separator: rgba(60, 60, 67, 0.12);
-    --blue: #007aff;
-    --blue-soft: rgba(0, 122, 255, 0.1);
+    --blue: #0071e3;
+    --blue-soft: rgba(0, 113, 227, 0.1);
     --green: #34c759;
     --orange: #ff9500;
     --orange-soft: rgba(255, 149, 0, 0.13);
     --red: #ff3b30;
     --red-soft: rgba(255, 59, 48, 0.1);
     --seg-bg: rgba(118, 118, 128, 0.12);
+    --seg-active: #ffffff;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.05);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
-    --focus: 0 0 0 4px rgba(0, 122, 255, 0.18);
+    --modal-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+    --focus: 0 0 0 4px rgba(0, 113, 227, 0.18);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000000;
-      --card: #1c1c1e;
-      --card-hover: #242426;
-      --column-bg: #141416;
-      --field: #1c1c1e;
-      --text: #f5f5f7;
-      --secondary: #98989d;
-      --separator: rgba(84, 84, 88, 0.55);
-      --blue: #0a84ff;
-      --blue-soft: rgba(10, 132, 255, 0.18);
-      --green: #30d158;
-      --orange: #ff9f0a;
-      --orange-soft: rgba(255, 159, 10, 0.17);
-      --red: #ff453a;
-      --red-soft: rgba(255, 69, 58, 0.16);
-      --seg-bg: rgba(118, 118, 128, 0.24);
-      --shadow: none;
-      --shadow-sm: none;
-      --focus: 0 0 0 4px rgba(10, 132, 255, 0.25);
-    }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #000000;
+    --card: #1c1c1e;
+    --card-hover: #2c2c2e;
+    --column-bg: #141416;
+    --field: #1c1c1e;
+    --text: #f5f5f7;
+    --secondary: #98989d;
+    --separator: rgba(84, 84, 88, 0.55);
+    --blue: #0a84ff;
+    --blue-soft: rgba(10, 132, 255, 0.18);
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --orange-soft: rgba(255, 159, 10, 0.17);
+    --red: #ff453a;
+    --red-soft: rgba(255, 69, 58, 0.16);
+    --seg-bg: rgba(118, 118, 128, 0.24);
+    --seg-active: #636366;
+    --shadow: none;
+    --shadow-sm: none;
+    --modal-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    --focus: 0 0 0 4px rgba(10, 132, 255, 0.25);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
@@ -91,12 +102,16 @@
   .info-btn {
     width: 32px;
     height: 32px;
+    border: 0;
     border-radius: 50%;
+    padding: 0;
+    background: transparent;
     color: var(--secondary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
+    cursor: pointer;
     transition: background .12s, color .12s;
   }
   .info-btn:hover { background: var(--seg-bg); color: var(--text); }
@@ -376,7 +391,6 @@
     width: auto;
     align-self: flex-start;
     font-size: 12.5px;
-    color-scheme: light dark;
   }
   .edit-hint { color: var(--secondary); font-size: 10.5px; }
   .card-actions {
@@ -413,6 +427,97 @@
     border: 2px dashed var(--blue);
     background: var(--blue-soft);
   }
+
+  .prefs {
+    border: 0;
+    padding: 0;
+    border-radius: 18px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--modal-shadow);
+    width: min(380px, calc(100vw - 40px));
+    font: inherit;
+    overflow: hidden;
+  }
+  .prefs:focus { outline: none; }
+  .prefs::backdrop {
+    background: rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(3px);
+  }
+  .close-btn:focus, .theme-seg button:focus { outline: none; }
+  .close-btn:focus-visible, .theme-seg button:focus-visible { box-shadow: var(--focus); }
+  .prefs-inner { padding: 18px 18px 20px; }
+  .prefs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .prefs-head h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .close-btn {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--seg-bg);
+    color: var(--secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .close-btn:hover { color: var(--text); }
+  .close-btn svg { width: 12px; height: 12px; }
+  .prefs-label {
+    margin-bottom: 8px;
+    color: var(--secondary);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .theme-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--seg-bg);
+  }
+  .theme-seg button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 6px;
+    background: transparent;
+    color: var(--secondary);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .theme-seg button:hover { color: var(--text); }
+  .theme-seg button.active {
+    background: var(--seg-active);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+  .theme-seg svg { width: 15px; height: 15px; flex: none; }
+  .prefs-hint {
+    margin: 10px 2px 0;
+    color: var(--secondary);
+    font-size: 12px;
+    line-height: 1.4;
+  }
 </style>
 </head>
 <body>
@@ -421,6 +526,12 @@
     <h1>Tasks</h1>
     <div class="header-right">
       <span class="count" id="count"></span>
+      <button type="button" class="info-btn" id="prefsBtn" title="Preferences" aria-label="Preferences">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
       <a class="info-btn" href="/about" title="About &amp; repository" aria-label="About and repository">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9.5"/>
@@ -477,6 +588,35 @@
   </div>
 </div>
 
+<dialog class="prefs" id="prefsDialog" aria-label="Preferences" tabindex="-1">
+  <form method="dialog" class="prefs-inner">
+    <div class="prefs-head">
+      <h2>Preferences</h2>
+      <button type="submit" class="close-btn" title="Close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="prefs-label">Appearance</div>
+    <div class="theme-seg" role="group" aria-label="Appearance">
+      <button type="button" data-theme-pref="system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8 20.5h8M12 17v3.5"/></svg>
+        System
+      </button>
+      <button type="button" data-theme-pref="light">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+        Light
+      </button>
+      <button type="button" data-theme-pref="dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+        Dark
+      </button>
+    </div>
+    <p class="prefs-hint">Light and Dark use Apple-style palettes. System follows your desktop theme.</p>
+    <div class="prefs-label" style="margin-top:16px">New tasks</div>
+    <p class="prefs-hint" style="margin-top:0">New tasks are due today by default; adjust or clear the date in the form before adding.</p>
+  </form>
+</dialog>
+
 <script>
 (() => {
   const formEl = document.getElementById('addForm');
@@ -488,6 +628,9 @@
   const sortSelect = document.getElementById('sortSelect');
   const filterBtns = Array.from(document.querySelectorAll('.filter'));
   const columns = Array.from(document.querySelectorAll('.column'));
+  const prefsDialog = document.getElementById('prefsDialog');
+  const prefsBtn = document.getElementById('prefsBtn');
+  const themeBtns = Array.from(document.querySelectorAll('[data-theme-pref]'));
 
   let tasks = [];
   let byId = new Map();
@@ -537,6 +680,41 @@
       localStorage.setItem('gtasks.sort', sortMode);
     } catch (_) {}
   }
+
+  const THEME_KEY = 'gtasks.theme';
+  const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  let themePref = 'system';
+  try { themePref = localStorage.getItem(THEME_KEY) || 'system'; } catch (_) {}
+  if (!['system', 'light', 'dark'].includes(themePref)) themePref = 'system';
+  function applyTheme() {
+    const dark = themePref === 'dark' || (themePref === 'system' && darkQuery && darkQuery.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    for (const b of themeBtns) b.classList.toggle('active', b.dataset.themePref === themePref);
+  }
+  applyTheme();
+  for (const b of themeBtns) {
+    b.addEventListener('click', () => {
+      themePref = b.dataset.themePref;
+      try { localStorage.setItem(THEME_KEY, themePref); } catch (_) {}
+      applyTheme();
+    });
+  }
+  if (darkQuery) {
+    const onSystemTheme = () => { if (themePref === 'system') applyTheme(); };
+    if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSystemTheme);
+    else if (darkQuery.addListener) darkQuery.addListener(onSystemTheme);
+  }
+  prefsBtn.addEventListener('click', () => {
+    for (const b of themeBtns) b.classList.toggle('active', b.dataset.themePref === themePref);
+    prefsDialog.showModal();
+    prefsDialog.focus();
+  });
+  prefsDialog.addEventListener('click', (ev) => {
+    if (ev.target === prefsDialog) prefsDialog.close();
+  });
+
+  newDue.value = todayStr();
+  newDue.classList.add('has-value');
 
   function showError(msg) {
     errorEl.textContent = msg;
@@ -841,12 +1019,10 @@
     if (!title) return;
     addBtn.disabled = true;
     try {
-      const body = { title };
-      if (dueDate) body.dueDate = dueDate;
-      await api('/api/tasks', { method: 'POST', body: JSON.stringify(body) });
+      await api('/api/tasks', { method: 'POST', body: JSON.stringify({ title, dueDate }) });
       inputEl.value = '';
-      newDue.value = '';
-      newDue.classList.remove('has-value');
+      newDue.value = todayStr();
+      newDue.classList.add('has-value');
       await load();
     } catch (e) {
       showError(e.message);

@@ -754,9 +754,9 @@
   function visibleTasks() {
     const today = todayStr();
     return tasks.filter(t => {
-      if (filter === 'overdue') return t.state !== 'completada' && t.dueDate && t.dueDate < today;
-      if (filter === 'today') return t.state !== 'completada' && t.dueDate === today;
-      if (filter === 'upcoming') return t.state !== 'completada' && t.dueDate && t.dueDate > today;
+      if (filter === 'overdue') return !!t.dueDate && t.dueDate < today;
+      if (filter === 'today') return t.dueDate === today;
+      if (filter === 'upcoming') return !!t.dueDate && t.dueDate > today;
       return true;
     });
   }

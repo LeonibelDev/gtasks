@@ -10,7 +10,7 @@ A small Scrum-style task board for the Linux desktop, written in Go. Drag cards 
 - Scrum-style board with three columns: **Pending**, **In progress**, **Done**.
 - Drag and drop cards between columns to change state, or above/below each other to reorder within a column.
 - Due dates on cards with overdue (red), due today (blue) and due tomorrow (orange) highlights.
-- Filter cards by **All**, **Overdue**, **Today** or **Upcoming**; sort by due date or manually.
+- Filter cards by **All**, **Overdue**, **Today** or **Upcoming** (purely by due date, so Done tasks stay visible in their date filter); sort by due date or manually.
 - Edit a title and due date (pencil button or double-click) and delete tasks.
 - Creation and last-update timestamps are stored for every task, plus a persistent board position and due date.
 - System tray icon (StatusNotifierItem over D-Bus) with *Open tasks* / *Quit*.

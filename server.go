@@ -17,7 +17,7 @@ import (
 var uiFiles embed.FS
 
 type Server struct {
-	store *Store
+	store  *Store
 	onQuit func()
 }
 
@@ -77,13 +77,14 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Title string `json:"title"`
+		Title   string `json:"title"`
+		DueDate string `json:"dueDate"`
 	}
 	if err := decodeBody(r, &body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
 		return
 	}
-	task, err := s.store.Create(body.Title)
+	task, err := s.store.Create(body.Title, body.DueDate)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
@@ -101,12 +102,13 @@ func (s *Server) handleUpdate(w http.ResponseWriter, r *http.Request) {
 		Title    *string  `json:"title"`
 		State    *string  `json:"state"`
 		Position *float64 `json:"position"`
+		DueDate  *string  `json:"dueDate"`
 	}
 	if err := decodeBody(r, &body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
 		return
 	}
-	task, err := s.store.Update(id, body.Title, body.State, body.Position)
+	task, err := s.store.Update(id, body.Title, body.State, body.Position, body.DueDate)
 	if errors.Is(err, errNotFound) {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "task not found"})
 		return

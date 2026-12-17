@@ -29,9 +29,9 @@ func main() {
 	opener := newWindowOpener(url)
 
 	var (
-		srv  *runningServer
+		srv      *runningServer
 		trayIcon *tray
-		once = make(chan struct{}, 1)
+		once     = make(chan struct{}, 1)
 	)
 
 	shutdown := func() {

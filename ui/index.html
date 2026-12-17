@@ -20,6 +20,7 @@
     --blue-soft: rgba(0, 122, 255, 0.1);
     --green: #34c759;
     --orange: #ff9500;
+    --orange-soft: rgba(255, 149, 0, 0.13);
     --red: #ff3b30;
     --red-soft: rgba(255, 59, 48, 0.1);
     --seg-bg: rgba(118, 118, 128, 0.12);
@@ -41,6 +42,7 @@
       --blue-soft: rgba(10, 132, 255, 0.18);
       --green: #30d158;
       --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.17);
       --red: #ff453a;
       --red-soft: rgba(255, 69, 58, 0.16);
       --seg-bg: rgba(118, 118, 128, 0.24);
@@ -128,6 +130,30 @@
     padding: 8px 0;
   }
   form.add input::placeholder { color: var(--secondary); }
+  .add-date {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--secondary);
+    border-left: 1px solid var(--separator);
+    padding-left: 8px;
+  }
+  form.add .add-date svg { width: 15px; height: 15px; flex: none; }
+  form.add .add-date input {
+    flex: none;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--secondary);
+    font: inherit;
+    font-size: 12.5px;
+    padding: 8px 2px;
+    width: 118px;
+    cursor: pointer;
+  }
+  form.add .add-date input.has-value { color: var(--text); }
   .add-btn {
     flex: none;
     width: 34px;
@@ -157,6 +183,62 @@
     font-size: 13px;
   }
   .error.show { display: block; }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .filters {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--seg-bg);
+    border-radius: 10px;
+  }
+  .filter {
+    border: 0;
+    background: transparent;
+    color: var(--secondary);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color .12s, background .12s;
+  }
+  .filter:hover { color: var(--text); }
+  .filter.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+  .sort {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .sort select {
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--field);
+    border: 1px solid var(--separator);
+    border-radius: 8px;
+    padding: 5px 8px;
+    outline: none;
+    cursor: pointer;
+  }
+  .sort select:focus-visible { box-shadow: var(--focus); }
 
   .board {
     display: grid;
@@ -247,26 +329,56 @@
     font-weight: 500;
     word-break: break-word;
   }
-  .card-title input {
-    width: 100%;
-    font: inherit;
-    font-size: 14px;
-    color: var(--text);
-    background: var(--card);
-    border: 1px solid var(--blue);
-    border-radius: 7px;
-    padding: 3px 7px;
-    outline: none;
-    box-shadow: var(--focus);
-  }
   .card-meta {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
     margin-top: 6px;
     color: var(--secondary);
     font-size: 11.5px;
   }
+  .due-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px 1px 5px;
+    border-radius: 999px;
+    background: var(--seg-bg);
+    color: var(--secondary);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .due-chip svg { width: 11px; height: 11px; flex: none; }
+  .due-chip.overdue { background: var(--red-soft); color: var(--red); }
+  .due-chip.today { background: var(--blue-soft); color: var(--blue); }
+  .due-chip.soon { background: var(--orange-soft); color: var(--orange); }
+  .card.done .due-chip { opacity: .65; }
+  .card-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .card-editor input {
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--blue);
+    border-radius: 7px;
+    padding: 4px 7px;
+    outline: none;
+    box-shadow: var(--focus);
+    width: 100%;
+  }
+  .card-editor input[type="date"] {
+    width: auto;
+    align-self: flex-start;
+    font-size: 12.5px;
+    color-scheme: light dark;
+  }
+  .edit-hint { color: var(--secondary); font-size: 10.5px; }
   .card-actions {
     flex: none;
     display: flex;
@@ -321,6 +433,10 @@
 
   <form class="add" id="addForm">
     <input id="newTitle" type="text" placeholder="New task" autocomplete="off" maxlength="500" autofocus>
+    <label class="add-date" title="Due date">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5V6M16 3.5V6M3.5 10h17"/></svg>
+      <input id="newDue" type="date" aria-label="Due date">
+    </label>
     <button type="submit" class="add-btn" id="addBtn" title="Add task" aria-label="Add task">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
         <path d="M12 5v14M5 12h14"/>
@@ -329,6 +445,21 @@
   </form>
 
   <div class="error" id="error"></div>
+
+  <div class="toolbar">
+    <div class="filters" role="group" aria-label="Filter by due date">
+      <button type="button" class="filter active" data-filter="all">All</button>
+      <button type="button" class="filter" data-filter="overdue">Overdue</button>
+      <button type="button" class="filter" data-filter="today">Today</button>
+      <button type="button" class="filter" data-filter="upcoming">Upcoming</button>
+    </div>
+    <label class="sort">Sort
+      <select id="sortSelect" aria-label="Sort cards">
+        <option value="manual">Manual</option>
+        <option value="due">Due date</option>
+      </select>
+    </label>
+  </div>
 
   <div class="board" id="board">
     <section class="column" data-state="pendiente">
@@ -350,9 +481,12 @@
 (() => {
   const formEl = document.getElementById('addForm');
   const inputEl = document.getElementById('newTitle');
+  const newDue = document.getElementById('newDue');
   const addBtn = document.getElementById('addBtn');
   const errorEl = document.getElementById('error');
   const countEl = document.getElementById('count');
+  const sortSelect = document.getElementById('sortSelect');
+  const filterBtns = Array.from(document.querySelectorAll('.filter'));
   const columns = Array.from(document.querySelectorAll('.column'));
 
   let tasks = [];
@@ -360,9 +494,49 @@
   let editingId = null;
   let draggedId = null;
   let errorTimer = null;
+  let filter = 'all';
+  let sortMode = 'manual';
+  try {
+    filter = localStorage.getItem('gtasks.filter') || 'all';
+    sortMode = localStorage.getItem('gtasks.sort') || 'manual';
+  } catch (_) {}
+  if (!['all', 'overdue', 'today', 'upcoming'].includes(filter)) filter = 'all';
+  if (!['manual', 'due'].includes(sortMode)) sortMode = 'manual';
+  sortSelect.value = sortMode;
+  for (const b of filterBtns) b.classList.toggle('active', b.dataset.filter === filter);
 
   const EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+  const CAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5V6M16 3.5V6M3.5 10h17"/></svg>';
+
+  const pad2 = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  const todayStr = () => ymd(new Date());
+  const offsetDayStr = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  function parseYMD(s) {
+    const p = s.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function formatDue(s) {
+    const d = parseYMD(s);
+    if (isNaN(d)) return s;
+    const sameYear = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleDateString('en', sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function dueInfo(t) {
+    if (!t.dueDate) return null;
+    const done = t.state === 'completada';
+    if (!done && t.dueDate < todayStr()) return { cls: 'overdue', text: 'Overdue · ' + formatDue(t.dueDate) };
+    if (!done && t.dueDate === todayStr()) return { cls: 'today', text: 'Due today' };
+    if (!done && t.dueDate === offsetDayStr(1)) return { cls: 'soon', text: 'Due tomorrow' };
+    return { cls: '', text: 'Due ' + formatDue(t.dueDate) };
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem('gtasks.filter', filter);
+      localStorage.setItem('gtasks.sort', sortMode);
+    } catch (_) {}
+  }
 
   function showError(msg) {
     errorEl.textContent = msg;
@@ -399,18 +573,41 @@
       : { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
+  function visibleTasks() {
+    const today = todayStr();
+    return tasks.filter(t => {
+      if (filter === 'overdue') return t.state !== 'completada' && t.dueDate && t.dueDate < today;
+      if (filter === 'today') return t.state !== 'completada' && t.dueDate === today;
+      if (filter === 'upcoming') return t.state !== 'completada' && t.dueDate && t.dueDate > today;
+      return true;
+    });
+  }
+
+  function sortCards(list) {
+    if (sortMode === 'due') {
+      return list.slice().sort((a, b) => {
+        if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
+        if (a.dueDate && !b.dueDate) return -1;
+        if (!a.dueDate && b.dueDate) return 1;
+        return a.position - b.position || a.id - b.id;
+      });
+    }
+    return list.sort((a, b) => a.position - b.position || a.id - b.id);
+  }
+
   function render() {
     countEl.textContent = tasks.length === 1 ? '1 task' : tasks.length + ' tasks';
+    const shown = visibleTasks();
     for (const column of columns) {
       const state = column.dataset.state;
       const cardsEl = column.querySelector('.cards');
-      const list = tasks.filter(t => t.state === state).sort((a, b) => a.position - b.position || a.id - b.id);
+      const list = sortCards(shown.filter(t => t.state === state));
       column.querySelector('[data-count]').textContent = list.length;
       cardsEl.textContent = '';
       if (list.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'col-empty';
-        empty.textContent = 'No tasks';
+        empty.textContent = filter === 'all' ? 'No tasks' : 'No matching tasks';
         cardsEl.appendChild(empty);
         continue;
       }
@@ -434,50 +631,71 @@
     card.className = 'card' + (t.state === 'completada' ? ' done' : '');
     card.dataset.id = t.id;
 
-    const head = document.createElement('div');
-    head.className = 'card-head';
-
-    const title = document.createElement('div');
-    title.className = 'card-title';
-
     if (editingId === t.id) {
       card.draggable = false;
+      const editor = document.createElement('div');
+      editor.className = 'card-editor';
       const editInput = document.createElement('input');
       editInput.type = 'text';
       editInput.value = t.title;
       editInput.maxLength = 500;
+      editInput.setAttribute('aria-label', 'Task title');
+      const dueInput = document.createElement('input');
+      dueInput.type = 'date';
+      dueInput.value = t.dueDate || '';
+      dueInput.setAttribute('aria-label', 'Due date');
+      const hint = document.createElement('div');
+      hint.className = 'edit-hint';
+      hint.textContent = 'Enter to save · Esc to cancel';
+      editor.append(editInput, dueInput, hint);
       let finished = false;
       const finish = async (save) => {
         if (finished) return;
         finished = true;
         const value = editInput.value.trim();
+        const due = dueInput.value;
         editingId = null;
-        if (save && value && value !== t.title) {
-          try {
-            await api('/api/tasks/' + t.id, { method: 'PUT', body: JSON.stringify({ title: value }) });
-          } catch (e) { showError(e.message); }
+        if (save) {
+          const body = {};
+          if (value && value !== t.title) body.title = value;
+          if (due !== (t.dueDate || '')) body.dueDate = due;
+          if (Object.keys(body).length) {
+            try {
+              await api('/api/tasks/' + t.id, { method: 'PUT', body: JSON.stringify(body) });
+            } catch (e) { showError(e.message); }
+          }
         }
         await load();
       };
-      editInput.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
-        if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+      for (const el of [editInput, dueInput]) {
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+          if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+        });
+      }
+      editor.addEventListener('focusout', (ev) => {
+        if (!editor.contains(ev.relatedTarget)) finish(true);
       });
-      editInput.addEventListener('blur', () => finish(true));
-      title.appendChild(editInput);
+      card.appendChild(editor);
       setTimeout(() => { editInput.focus(); editInput.select(); }, 0);
-    } else {
-      const span = document.createElement('span');
-      span.textContent = t.title;
-      span.title = 'Double-click to edit';
-      span.addEventListener('dblclick', () => { editingId = t.id; render(); });
-      title.appendChild(span);
+      return card;
     }
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    const span = document.createElement('span');
+    span.textContent = t.title;
+    span.title = 'Double-click to edit';
+    span.addEventListener('dblclick', () => { editingId = t.id; render(); });
+    title.appendChild(span);
     head.appendChild(title);
 
     const actions = document.createElement('div');
     actions.className = 'card-actions';
-    actions.appendChild(makeIconButton(EDIT_SVG, 'Edit title', '', () => { editingId = t.id; render(); }));
+    actions.appendChild(makeIconButton(EDIT_SVG, 'Edit task', '', () => { editingId = t.id; render(); }));
     actions.appendChild(makeIconButton(TRASH_SVG, 'Delete', 'danger', async () => {
       try {
         await api('/api/tasks/' + t.id, { method: 'DELETE' });
@@ -493,18 +711,28 @@
     date.textContent = formatDate(t.createdAt);
     date.title = 'Created: ' + t.createdAt + (t.updatedAt ? '\nUpdated: ' + t.updatedAt : '');
     meta.appendChild(date);
+
+    const info = dueInfo(t);
+    if (info) {
+      const chip = document.createElement('span');
+      chip.className = 'due-chip' + (info.cls ? ' ' + info.cls : '');
+      chip.title = 'Due date: ' + t.dueDate;
+      chip.innerHTML = CAL_SVG;
+      const label = document.createElement('span');
+      label.textContent = info.text;
+      chip.appendChild(label);
+      meta.appendChild(chip);
+    }
     card.appendChild(meta);
 
-    if (editingId !== t.id) {
-      card.draggable = true;
-      card.addEventListener('dragstart', (ev) => {
-        draggedId = t.id;
-        ev.dataTransfer.effectAllowed = 'move';
-        ev.dataTransfer.setData('text/plain', String(t.id));
-        requestAnimationFrame(() => card.classList.add('dragging'));
-      });
-      card.addEventListener('dragend', cleanupDrag);
-    }
+    card.draggable = true;
+    card.addEventListener('dragstart', (ev) => {
+      draggedId = t.id;
+      ev.dataTransfer.effectAllowed = 'move';
+      ev.dataTransfer.setData('text/plain', String(t.id));
+      requestAnimationFrame(() => card.classList.add('dragging'));
+    });
+    card.addEventListener('dragend', cleanupDrag);
     return card;
   }
 
@@ -590,14 +818,35 @@
     });
   }
 
+  for (const btn of filterBtns) {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.filter;
+      for (const b of filterBtns) b.classList.toggle('active', b === btn);
+      savePrefs();
+      render();
+    });
+  }
+  sortSelect.addEventListener('change', () => {
+    sortMode = sortSelect.value;
+    savePrefs();
+    render();
+  });
+  newDue.addEventListener('input', () => newDue.classList.toggle('has-value', !!newDue.value));
+  newDue.addEventListener('click', () => { try { newDue.showPicker(); } catch (_) {} });
+
   formEl.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const title = inputEl.value.trim();
+    const dueDate = newDue.value;
     if (!title) return;
     addBtn.disabled = true;
     try {
-      await api('/api/tasks', { method: 'POST', body: JSON.stringify({ title }) });
+      const body = { title };
+      if (dueDate) body.dueDate = dueDate;
+      await api('/api/tasks', { method: 'POST', body: JSON.stringify(body) });
       inputEl.value = '';
+      newDue.value = '';
+      newDue.classList.remove('has-value');
       await load();
     } catch (e) {
       showError(e.message);

@@ -33,6 +33,7 @@ type Task struct {
 	Title     string  `json:"title"`
 	State     string  `json:"state"`
 	Position  float64 `json:"position"`
+	DueDate   string  `json:"dueDate"`
 	CreatedAt string  `json:"createdAt"`
 	UpdatedAt string  `json:"updatedAt"`
 }
@@ -123,27 +124,28 @@ func OpenStore() (*Store, error) {
 		title TEXT NOT NULL,
 		state TEXT NOT NULL DEFAULT 'pendiente',
 		position REAL NOT NULL DEFAULT 0,
+		due_date TEXT NOT NULL DEFAULT '',
 		created_at TEXT NOT NULL,
 		updated_at TEXT NOT NULL
 	);`); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("could not open database (wrong key or corrupted file): %w", err)
 	}
-	if err := migratePosition(db); err != nil {
+	if err := migrate(db); err != nil {
 		db.Close()
 		return nil, err
 	}
 	return &Store{db: db}, nil
 }
 
-// migratePosition adds the position column to databases created before
-// drag-and-drop ordering was introduced.
-func migratePosition(db *sql.DB) error {
+// migrate adds columns introduced after the initial schema to existing
+// databases: position (drag-and-drop ordering) and due_date (Scrum dates).
+func migrate(db *sql.DB) error {
 	rows, err := db.Query(`PRAGMA table_info(tasks)`)
 	if err != nil {
 		return err
 	}
-	hasPosition := false
+	cols := map[string]bool{}
 	for rows.Next() {
 		var cid int
 		var name, ctype string
@@ -153,23 +155,27 @@ func migratePosition(db *sql.DB) error {
 			rows.Close()
 			return err
 		}
-		if name == "position" {
-			hasPosition = true
-		}
+		cols[name] = true
 	}
 	if err := rows.Err(); err != nil {
 		rows.Close()
 		return err
 	}
 	rows.Close()
-	if hasPosition {
-		return nil
+	if !cols["position"] {
+		if _, err := db.Exec(`ALTER TABLE tasks ADD COLUMN position REAL NOT NULL DEFAULT 0;`); err != nil {
+			return err
+		}
+		if _, err := db.Exec(`UPDATE tasks SET position = id;`); err != nil {
+			return err
+		}
 	}
-	if _, err := db.Exec(`ALTER TABLE tasks ADD COLUMN position REAL NOT NULL DEFAULT 0;`); err != nil {
-		return err
+	if !cols["due_date"] {
+		if _, err := db.Exec(`ALTER TABLE tasks ADD COLUMN due_date TEXT NOT NULL DEFAULT '';`); err != nil {
+			return err
+		}
 	}
-	_, err = db.Exec(`UPDATE tasks SET position = id;`)
-	return err
+	return nil
 }
 
 func (s *Store) nextPosition() (float64, error) {
@@ -196,12 +202,24 @@ func normalizeTitle(title string) (string, error) {
 	return title, nil
 }
 
+func normalizeDueDate(due string) (string, error) {
+	due = strings.TrimSpace(due)
+	if due == "" {
+		return "", nil
+	}
+	t, err := time.Parse("2006-01-02", due)
+	if err != nil {
+		return "", errors.New("invalid due date (expected YYYY-MM-DD)")
+	}
+	return t.Format("2006-01-02"), nil
+}
+
 func now() string {
 	return time.Now().UTC().Format(time.RFC3339Nano)
 }
 
 func (s *Store) List() ([]Task, error) {
-	rows, err := s.db.Query(`SELECT id, title, state, position, created_at, updated_at FROM tasks ORDER BY position ASC, id ASC`)
+	rows, err := s.db.Query(`SELECT id, title, state, position, due_date, created_at, updated_at FROM tasks ORDER BY position ASC, id ASC`)
 	if err != nil {
 		return nil, err
 	}
@@ -209,7 +227,7 @@ func (s *Store) List() ([]Task, error) {
 	tasks := make([]Task, 0)
 	for rows.Next() {
 		var t Task
-		if err := rows.Scan(&t.ID, &t.Title, &t.State, &t.Position, &t.CreatedAt, &t.UpdatedAt); err != nil {
+		if err := rows.Scan(&t.ID, &t.Title, &t.State, &t.Position, &t.DueDate, &t.CreatedAt, &t.UpdatedAt); err != nil {
 			return nil, err
 		}
 		tasks = append(tasks, t)
@@ -217,8 +235,12 @@ func (s *Store) List() ([]Task, error) {
 	return tasks, rows.Err()
 }
 
-func (s *Store) Create(title string) (Task, error) {
+func (s *Store) Create(title, dueDate string) (Task, error) {
 	title, err := normalizeTitle(title)
+	if err != nil {
+		return Task{}, err
+	}
+	dueDate, err = normalizeDueDate(dueDate)
 	if err != nil {
 		return Task{}, err
 	}
@@ -227,8 +249,8 @@ func (s *Store) Create(title string) (Task, error) {
 		return Task{}, err
 	}
 	ts := now()
-	res, err := s.db.Exec(`INSERT INTO tasks (title, state, position, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
-		title, StatePending, pos, ts, ts)
+	res, err := s.db.Exec(`INSERT INTO tasks (title, state, position, due_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
+		title, StatePending, pos, dueDate, ts, ts)
 	if err != nil {
 		return Task{}, err
 	}
@@ -236,13 +258,13 @@ func (s *Store) Create(title string) (Task, error) {
 	if err != nil {
 		return Task{}, err
 	}
-	return Task{ID: id, Title: title, State: StatePending, Position: pos, CreatedAt: ts, UpdatedAt: ts}, nil
+	return Task{ID: id, Title: title, State: StatePending, Position: pos, DueDate: dueDate, CreatedAt: ts, UpdatedAt: ts}, nil
 }
 
-func (s *Store) Update(id int64, title *string, state *string, position *float64) (Task, error) {
+func (s *Store) Update(id int64, title *string, state *string, position *float64, dueDate *string) (Task, error) {
 	var current Task
-	err := s.db.QueryRow(`SELECT id, title, state, position, created_at, updated_at FROM tasks WHERE id = ?`, id).
-		Scan(&current.ID, &current.Title, &current.State, &current.Position, &current.CreatedAt, &current.UpdatedAt)
+	err := s.db.QueryRow(`SELECT id, title, state, position, due_date, created_at, updated_at FROM tasks WHERE id = ?`, id).
+		Scan(&current.ID, &current.Title, &current.State, &current.Position, &current.DueDate, &current.CreatedAt, &current.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Task{}, errNotFound
 	}
@@ -275,9 +297,16 @@ func (s *Store) Update(id int64, title *string, state *string, position *float64
 		}
 		current.Position = pos
 	}
+	if dueDate != nil {
+		normalized, err := normalizeDueDate(*dueDate)
+		if err != nil {
+			return Task{}, err
+		}
+		current.DueDate = normalized
+	}
 	current.UpdatedAt = now()
-	_, err = s.db.Exec(`UPDATE tasks SET title = ?, state = ?, position = ?, updated_at = ? WHERE id = ?`,
-		current.Title, current.State, current.Position, current.UpdatedAt, id)
+	_, err = s.db.Exec(`UPDATE tasks SET title = ?, state = ?, position = ?, due_date = ?, updated_at = ? WHERE id = ?`,
+		current.Title, current.State, current.Position, current.DueDate, current.UpdatedAt, id)
 	if err != nil {
 		return Task{}, err
 	}

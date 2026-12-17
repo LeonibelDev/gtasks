@@ -6,11 +6,13 @@ A small Scrum-style task board for the Linux desktop, written in Go. Drag cards 
 
 ## Features
 
-- Add tasks with a single input (press `Enter`).
+- Add tasks with a single input and an optional due date (press `Enter`).
 - Scrum-style board with three columns: **Pending**, **In progress**, **Done**.
 - Drag and drop cards between columns to change state, or above/below each other to reorder within a column.
-- Edit a title (pencil button or double-click) and delete tasks.
-- Creation and last-update timestamps are stored for every task, plus a persistent board position.
+- Due dates on cards with overdue (red), due today (blue) and due tomorrow (orange) highlights.
+- Filter cards by **All**, **Overdue**, **Today** or **Upcoming**; sort by due date or manually.
+- Edit a title and due date (pencil button or double-click) and delete tasks.
+- Creation and last-update timestamps are stored for every task, plus a persistent board position and due date.
 - System tray icon (StatusNotifierItem over D-Bus) with *Open tasks* / *Quit*.
 - Follows the system light or dark theme automatically.
 - Font: system UI (Apple/Google-inspired clean layout).
@@ -78,13 +80,13 @@ go build -o gtasks .
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/tasks` | List all tasks |
-| `POST` | `/api/tasks` | Create a task: `{"title": "..."}` |
-| `PUT` | `/api/tasks/{id}` | Update `title`, `state` and/or `position` |
+| `POST` | `/api/tasks` | Create a task: `{"title": "...", "dueDate": "YYYY-MM-DD"}` (`dueDate` optional) |
+| `PUT` | `/api/tasks/{id}` | Update `title`, `state`, `position` and/or `dueDate` (`""` clears the date) |
 | `DELETE` | `/api/tasks/{id}` | Delete a task |
 | `GET` | `/about` | In-app info page |
 | `POST` | `/api/quit` | Quit the application |
 
-States used by the API: `pendiente` (Pending), `en_progreso` (In progress), `completada` (Done). `position` is a float used to order cards inside a column.
+States used by the API: `pendiente` (Pending), `en_progreso` (In progress), `completada` (Done). `position` is a float used to order cards inside a column. `dueDate` is a `YYYY-MM-DD` date or `""` when unset.
 
 ## Source layout
 

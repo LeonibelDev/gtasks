@@ -201,10 +201,12 @@
   <section>
     <h2>Features</h2>
     <ul>
-      <li>Type a task and press <code>Enter</code> to add it to the board.</li>
+      <li>Type a task (optionally with a due date) and press <code>Enter</code> to add it to the board.</li>
       <li>Scrum-style board with three columns: <strong>Pending</strong>, <strong>In progress</strong> and <strong>Done</strong>.</li>
       <li>Drag and drop cards between columns to change their state, or drop them above or below each other to reorder them.</li>
-      <li>Double-click a title or use the pencil button to edit it; the trash button deletes it.</li>
+      <li>Due dates appear on each card: overdue tasks in red, due today in blue and due tomorrow in orange.</li>
+      <li>Filter cards by <strong>All</strong>, <strong>Overdue</strong>, <strong>Today</strong> or <strong>Upcoming</strong>, and sort columns by due date or manually.</li>
+      <li>Double-click a title or use the pencil button to edit its title and due date; the trash button deletes it.</li>
       <li>Every task records its creation and last-update time.</li>
       <li>Lives in the system tray: click the icon to open, or use its menu to open or quit.</li>
       <li>Follows the system light or dark theme automatically.</li>
@@ -238,8 +240,8 @@
     <h2>HTTP API</h2>
     <table class="api-table">
       <tr><td><span class="method">GET</span><code>/api/tasks</code></td><td>List all tasks</td></tr>
-      <tr><td><span class="method post">POST</span><code>/api/tasks</code></td><td>Create a task (<code>{"title": "..."}</code>)</td></tr>
-      <tr><td><span class="method put">PUT</span><code>/api/tasks/{id}</code></td><td>Update title, state and/or position</td></tr>
+      <tr><td><span class="method post">POST</span><code>/api/tasks</code></td><td>Create a task (<code>{"title": "...", "dueDate": "YYYY-MM-DD"}</code>; <code>dueDate</code> is optional)</td></tr>
+      <tr><td><span class="method put">PUT</span><code>/api/tasks/{id}</code></td><td>Update title, state, position and/or dueDate</td></tr>
       <tr><td><span class="method del">DELETE</span><code>/api/tasks/{id}</code></td><td>Delete a task</td></tr>
       <tr><td><span class="method">GET</span><code>/about</code></td><td>This page</td></tr>
       <tr><td><span class="method post">POST</span><code>/api/quit</code></td><td>Quit the application</td></tr>
